@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B0E14">
+  <title>TveshDalal | Live Market Stage</title>
+  <link rel="stylesheet" href="/stage.css">
+  <script defer src="/stage-screen.js"></script>
+</head>
+<body>
+  <div class="stage">
+    <header class="masthead">
+      <section class="benchmarks" aria-label="Market benchmarks">
+        <div class="benchmark"><span>NIFTY 50</span><b id="nifty-price">—</b><strong id="nifty-change"></strong></div>
+        <div class="benchmark"><span>SENSEX</span><b id="sensex-price">—</b><strong id="sensex-change"></strong></div>
+      </section>
+      <section class="market-clock" aria-label="Market clock">
+        <span id="market-status" class="status"><i></i><span>CONNECTING</span></span>
+        <div id="countdown" class="countdown"><b id="time-left">--:--:--</b> <span id="clock-label">IST CLOSE</span></div>
+      </section>
+      <section class="branding" aria-label="Event branding">
+        <div class="college-brand">
+          <img id="college-logo" alt="" hidden>
+          <b>Tvesh<span>Dalal</span></b>
+          <small>SGND Khalsa College · University of Delhi</small>
+        </div>
+        <img class="society-logo" src="/udyamita-logo.jpg" alt="Udyamita">
+        <div class="controls">
+          <button id="sound" type="button" title="Enable stage chime" aria-label="Enable stage chime" aria-pressed="false">♪</button>
+          <button id="fullscreen" type="button" title="Full screen" aria-label="Toggle full screen">⛶</button>
+        </div>
+      </section>
+    </header>
+
+    <main class="main">
+      <section class="panel leaderboard" aria-labelledby="standings-heading">
+        <div class="panel-head">
+          <div><div class="eyebrow">01 / COMPETITION STANDINGS</div><h1 id="standings-heading">Live Leaderboard</h1></div>
+          <div class="board-meta"><span id="connection" class="feed-status">Connecting</span><span id="team-count"></span></div>
+        </div>
+        <div id="freeze" class="freeze" hidden>🔒 LEADERBOARD FROZEN – FINAL 30 MINS BLIND TRADING!</div>
+        <div class="ranking" role="table" aria-label="Top ten teams">
+          <div class="rank-row table-head" role="row"><span role="columnheader">Rank</span><span role="columnheader">Move</span><span role="columnheader">Team / College</span><span role="columnheader">Net worth</span><span role="columnheader">Return</span></div>
+          <div id="teams" role="rowgroup" class="team-rows"><p class="empty">Waiting for teams to join.</p></div>
+        </div>
+        <footer class="board-footer"><span>OVERALL STANDINGS · RANKED BY P&amp;L</span><span id="competition-mode"></span></footer>
+      </section>
+
+      <aside class="intelligence" aria-label="Market intelligence">
+        <section class="panel intel-card news-card">
+          <div class="section-head"><h2>Market &amp; Event News</h2><span id="news-source" class="eyebrow">EVENT DESK</span></div>
+          <div id="pinned" class="pinned" hidden></div>
+          <div id="news-list" class="news-list"><p class="empty">Waiting for headlines.</p></div>
+        </section>
+        <section class="panel intel-card movers-card">
+          <div class="section-head"><h2>Competition Movers</h2><span id="stock-count" class="eyebrow"></span></div>
+          <div class="movers"><div><h3 class="up">▲ TOP GAINERS</h3><div id="gainers"></div></div><div><h3 class="down">▼ TOP LOSERS</h3><div id="losers"></div></div></div>
+        </section>
+        <section class="panel intel-card whales-card">
+          <div class="section-head"><h2>Whale Alerts</h2><span class="eyebrow">₹5,00,000+ / TRADE</span></div>
+          <div id="whales" class="whale-list"><p class="empty">No qualifying trades yet.</p></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="tickers">
+      <div class="ticker stock-ticker"><div class="ticker-label"><b>MARKET TAPE</b><small id="tape-mode">CONNECTING</small></div><div class="ribbon" id="stock-ribbon"><div class="track"></div></div></div>
+      <div class="ticker news-ticker"><div class="ticker-label"><b>BREAKING</b><small>NEWS &amp; EVENT RULES</small></div><div class="ribbon" id="news-ribbon"><div class="track"></div></div></div>
+    </footer>
+    <div id="leader-alert" class="leader-alert" role="status" hidden></div>
+    <div id="breaking" class="breaking" role="status" hidden>
+      <div class="eyebrow">EVENT DESK / PRIORITY BULLETIN</div><div class="breaking-title">BREAKING NEWS</div><div id="breaking-text"></div>
+    </div>
+  </div>
+</body>
+</html>

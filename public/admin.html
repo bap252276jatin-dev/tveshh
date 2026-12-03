@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>TveshDalal · Organizer Control Room</title>
+<style>
+:root{
+  --bg:#0b0f14;--panel:#121923;--panel2:#18212e;--line:#243044;--text:#e6edf5;--muted:#8a9bb2;
+  --green:#22c55e;--red:#ef4444;--blue:#3b82f6;--amber:#f59e0b;--violet:#8b5cf6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:#0e141d;border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+button{border:0;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--panel2);border:1px solid var(--line)}
+button:hover{border-color:var(--blue)}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button.good{background:var(--green);border-color:var(--green);color:#04210f}
+button.bad{background:var(--red);border-color:var(--red);color:#fff}
+button.warn{background:var(--amber);border-color:var(--amber);color:#2a1a00}
+button.sm{padding:5px 9px;font-size:12px}
+a.btn{display:inline-block;text-decoration:none;border-radius:8px;padding:9px 14px;font-weight:600;background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+a.btn:hover{border-color:var(--blue)}
+.wrap{max-width:1100px;margin:0 auto;padding:12px 12px 80px}
+header.top{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header.top h1{font-size:16px;margin:0}
+header.top small{color:var(--muted)}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.3px}
+.pill.on{background:rgba(34,197,94,.15);color:var(--green)}
+.pill.off{background:rgba(239,68,68,.15);color:var(--red)}
+.pill.info{background:rgba(59,130,246,.15);color:var(--blue)}
+.pill.amber{background:rgba(245,158,11,.15);color:var(--amber)}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--bg);position:sticky;top:49px;z-index:19;border-bottom:1px solid var(--line)}
+nav.tabs button{white-space:nowrap}
+nav.tabs button.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h2{font-size:14px;margin:0 0 4px}
+.card p.hint{margin:0 0 8px;color:var(--muted);font-size:12px;line-height:1.45}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.stat .v{font-size:20px;font-weight:700;margin-top:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:0 0 auto}
+.row .grow{flex:1 1 140px}
+.tabpane{display:none;margin-top:12px}
+.tabpane.active{display:block}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:720px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;background:var(--panel2)}
+tr:last-child td{border-bottom:0}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;display:flex;gap:6px;align-items:center}
+.chip b{cursor:pointer;color:var(--red)}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:8px}
+.presets button{text-align:left;line-height:1.35}
+.presets small{display:block;color:var(--muted);font-weight:500}
+.log{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.log div{padding:7px 10px;border-bottom:1px solid var(--line);font-size:12px;display:flex;gap:8px}
+.log div:last-child{border-bottom:0}
+.log .t{color:var(--muted);flex:0 0 70px}
+.log .ty{flex:0 0 78px;font-weight:700;color:var(--blue)}
+.log .ty.FLAG,.log .ty.LOGIN_FAIL{color:var(--red)}
+.warnbox{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.4);color:var(--amber);border-radius:10px;padding:10px 12px;font-size:12px;margin-top:10px;line-height:1.5}
+.okbox{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.35);border-radius:10px;padding:10px 12px;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0e141d;border:1px solid var(--line);padding:10px 16px;border-radius:10px;z-index:100;max-width:90vw;display:none;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#toast.err{border-color:var(--red);color:#ffb4b4}
+#toast.ok{border-color:var(--green)}
+#loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+#loginView .card{width:100%;max-width:360px}
+.hidden{display:none!important}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.sw:last-child{border-bottom:0}
+.sw span small{display:block;color:var(--muted);font-size:12px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent}
+.seg button.active{background:var(--blue);color:#fff}
+</style>
+</head>
+<body>
+
+<div id="loginView">
+  <div class="card">
+    <h2 style="font-size:18px">TveshDalal Control Room</h2>
+    <p class="hint">Organizers only. Enter the admin password to continue.</p>
+    <label for="pw">Admin password</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Password">
+    <div style="margin-top:12px"><button class="primary" id="loginBtn" style="width:100%">Sign in</button></div>
+    <div id="loginErr" class="neg" style="margin-top:10px;font-size:12px"></div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="top">
+    <div>
+      <h1>TveshDalal · Control Room <span id="mktPill" class="pill off">MARKET PAUSED</span></h1>
+      <small>Udyamita · Tvesh · Sri Guru Nanak Dev Khalsa College &nbsp;|&nbsp; <span id="modeLine">Mode: All instruments</span></small>
+    </div>
+    <div class="row">
+      <a class="btn sm" href="/live-screen" target="_blank" rel="noopener">Open Stage Screen</a>
+      <button class="sm" id="logoutBtn">Sign out</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="control" class="active">Control</button>
+    <button data-tab="people">Participants &amp; Access</button>
+    <button data-tab="roster">Roster &amp; Approvals</button>
+    <button data-tab="events">Events &amp; Rounds</button>
+    <button data-tab="data">Data &amp; Backup</button>
+  </nav>
+
+  <div class="wrap">
+
+    <!-- ===================== CONTROL ===================== -->
+    <section class="tabpane active" id="tab-control">
+      <div class="grid g4">
+        <div class="stat"><div class="k">Participants</div><div class="v" id="stUsers">0</div></div>
+        <div class="stat"><div class="k">Online now</div><div class="v" id="stOnline">0</div></div>
+        <div class="stat"><div class="k">Trades executed</div><div class="v" id="stTrades">0</div></div>
+        <div class="stat"><div class="k">Orders placed</div><div class="v" id="stOrders">0</div></div>
+      </div>
+
+      <div class="grid g2" style="margin-top:12px">
+        <div class="card">
+          <h2>Market</h2>
+          <p class="hint">The Open Market and Pause Market buttons control whether participants can trade.</p>
+          <div class="row">
+            <button class="good" id="btnOpen">Open Market</button>
+            <button class="warn" id="btnPause">Pause Market</button>
+          </div>
+          <label for="volMult">Volatility multiplier (0.2 – 5, default 1)</label>
+          <div class="row">
+            <input id="volMult" type="number" step="0.1" min="0.2" max="5" class="grow" value="1">
+            <button id="btnVol">Apply</button>
+          </div>
+          <div class="sw"><span>Live NSE Market Sync<small id="liveSyncStatus">Off</small><small id="liveRelayStatus"></small></span><button id="btnLiveSync" class="sm" aria-label="Live NSE Market Sync" aria-pressed="false">OFF</button></div>
+          <p class="hint">Market quotes refresh every 15 seconds, Monday to Friday, 9:15 AM to 3:30 PM IST. Keep this page open for the browser relay. Quotes may be delayed. Turn sync off to resume manual prices and NSE price shocks. You still control when trading opens.</p>
+          <label>Manual price mode</label>
+          <div class="seg"><button id="pmFrozen">FROZEN (saved prices)</button><button id="pmSim">SIMULATED (random moves)</button></div>
+          <p class="hint" style="margin-top:6px">Frozen: saved prices stay still except when news cards move them. Simulated: prices move randomly while the market is open. Neither mode is a live market feed.</p>
+          <label for="allocationLimit">Maximum team allocation per stock</label>
+          <div class="row"><select id="allocationLimit" class="grow"><option value="0.3">30% of team net worth</option><option value="0.4">40% of team net worth</option></select><button id="saveAllocation">Save limit</button></div>
+          <p class="hint">A 20% round price move pauses that stock for 5 minutes. Intraday trades use 2× leverage; brokerage is 0.1% per fill plus simulated taxes and charges.</p>
+        </div>
+
+        <div class="card">
+          <h2>Intraday square-off (MIS)</h2>
+          <p class="hint">All MIS (intraday) positions are closed automatically at this time (IST, 24-hour). Pending MIS orders are cancelled.</p>
+          <div class="sw"><span>Auto square-off<small>Runs once per day at the time below</small></span><button id="btnAutoSq" class="sm">ON</button></div>
+          <label for="sqTime">Square-off time (IST, HH:MM)</label>
+          <div class="row">
+            <input id="sqTime" type="time" class="grow" value="15:15">
+            <button id="btnSqTime">Save</button>
+          </div>
+          <div style="margin-top:10px"><button class="warn" id="btnSqNow">Square off all MIS positions now</button></div>
+        </div>
+
+        <div class="card">
+          <h2>Live projector</h2>
+          <p class="hint">At 3:00 PM IST, freeze the public standings for blind trading. Trades continue. Reveal the final standings when ready.</p>
+          <button id="stageFreeze" class="warn" aria-pressed="false">Freeze leaderboard</button>
+          <label for="stageSymbols">Projector stocks (30–50 NSE symbols)</label>
+          <textarea id="stageSymbols" style="min-height:60px" placeholder="Leave blank to use the built-in Nifty 50 list."></textarea>
+          <p class="hint">This list controls the projector ticker. Movers include all competition equities. Separate symbols with commas or spaces.</p>
+          <button id="saveStageSymbols">Save projector stock list</button>
+        </div>
+
+        <div class="card">
+          <h2>Stage announcement</h2>
+          <p class="hint">Shown as a banner on the participant terminal and the stage screen. Leave empty to clear.</p>
+          <input id="annText" maxlength="200" placeholder="e.g. Round 2 starts in 5 minutes!">
+          <div style="margin-top:10px" class="row"><button class="primary" id="btnAnn">Publish</button><button id="btnAnnClear">Clear</button></div>
+        </div>
+
+        <div class="card">
+          <h2>Danger zone</h2>
+          <p class="hint">Reset trading clears all positions, orders, trades, news, IPO and polls, and restores everyone to ₹10,00,000. Participant IDs and PINs are kept. Full wipe deletes participants too. Download a backup first.</p>
+          <div class="row">
+            <button class="bad" id="btnReset">Reset trading</button>
+            <button class="bad" id="btnWipe">Full wipe</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PEOPLE ===================== -->
+    <section class="tabpane" id="tab-people">
+      <div class="grid g2">
+        <div class="card">
+          <h2>Access control</h2>
+          <p class="hint">Decide who can enter the platform. ID Only turns off invite login. Manage roster signup separately in Roster &amp; Approvals.</p>
+          <div class="sw">
+            <span>Access mode<small id="accessHint">Only participants created by organizers can log in</small></span>
+            <div class="seg"><button id="modeId" class="active">ID ONLY</button><button id="modeInvite">INVITE CODE</button></div>
+          </div>
+          <div class="sw">
+            <span>One ID, one device<small>A new login logs out the previous session of that ID</small></span>
+            <button id="btnSingle" class="sm">ON</button>
+          </div>
+          <label>Invite codes (used only in Invite Code mode)</label>
+          <div class="row">
+            <input id="inviteIn" class="grow" placeholder="New invite code" maxlength="20">
+            <button id="btnAddInvite">Add</button>
+          </div>
+          <div class="chips" id="inviteChips"></div>
+          <div id="ipWarn"></div>
+        </div>
+
+        <div class="card">
+          <h2>Create participant</h2>
+          <p class="hint">A User ID (like TV-0001) and a 4-digit PIN are generated automatically.</p>
+          <div class="row">
+            <input id="newName" class="grow" placeholder="Full name" maxlength="40">
+            <input id="newTeam" class="grow" placeholder="Team / college (optional)" maxlength="40">
+          </div>
+          <div style="margin-top:10px"><button class="primary" id="btnCreate">Create</button></div>
+          <label for="bulkText" style="margin-top:16px">Bulk create (one per line: <code>Name</code> or <code>Name, Team</code>)</label>
+          <textarea id="bulkText" placeholder="Aarav Sharma, SGNDKC&#10;Riya Singh, SGNDKC&#10;Kabir Mehta, SRCC"></textarea>
+          <div class="row" style="margin-top:8px">
+            <input id="bulkTeam" class="grow" placeholder="Default team for lines without one (optional)" maxlength="40">
+            <button class="primary" id="btnBulk">Create all</button>
+          </div>
+          <div id="createdBox"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div class="row" style="justify-content:space-between">
+          <div><h2>Participants <span id="peopleCount" class="pill info">0</span></h2>
+          <p class="hint" style="margin:0">Banned = disqualified (cannot trade, hidden from leaderboard). Disabled = cannot log in.</p></div>
+          <div class="row">
+            <input id="search" placeholder="Search name, ID or team" style="width:220px">
+            <a class="btn" id="lnkCreds" href="#">Credentials CSV</a>
+          </div>
+        </div>
+        <div class="tablewrap" style="margin-top:10px">
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Team</th><th>PIN</th><th>Cash</th><th>P&amp;L</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="peopleBody"><tr><td colspan="8" style="color:var(--muted)">No participants yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== EVENTS ===================== -->
+    <section class="tabpane" id="tab-roster">
+      <div class="grid g2">
+        <div class="card">
+          <h2>Participant signup</h2>
+          <label for="signupEnabled"><input id="signupEnabled" type="checkbox" style="width:auto"> Open signup</label>
+          <label for="signupMode">Signup mode</label>
+          <div class="row"><select id="signupMode" class="grow"><option value="roster">Roster only</option><option value="roster+pending">Roster and approval requests</option></select><button id="saveSignup">Save mode</button></div>
+          <label for="rosterFile">Roster CSV: Name, Gmail, College ID, Team</label>
+          <input type="file" accept=".csv,text/csv" id="rosterFile">
+          <p><button id="importRoster">Import CSV</button> <button id="exportCodes">Download all codes (CSV)</button></p>
+          <label for="testMailTo">Test email recipient</label>
+          <div class="row"><input type="email" id="testMailTo" class="grow" placeholder="you@example.com"><button id="testMail">Send test email</button></div>
+          <p class="hint" id="mailHealth"></p>
+        </div>
+        <div class="card">
+          <h2>Broadcast</h2>
+          <form id="broadcastForm">
+            <label for="broadcastText">Message</label><textarea id="broadcastText" maxlength="200" required></textarea>
+            <label for="broadcastTeam">Team (leave blank for all participants)</label><input id="broadcastTeam" maxlength="40">
+            <label><input id="broadcastBanner" type="checkbox" style="width:auto"> Also show global announcement banner</label>
+            <button class="primary">Send broadcast</button>
+          </form>
+        </div>
+      </div>
+      <p role="status" id="rosterStatus"></p>
+      <div class="card"><div class="row" style="justify-content:space-between"><h2>Pending approval</h2><button class="sm" id="refreshRoster">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Name</th><th>Gmail</th><th>College ID</th><th>Actions</th></tr></thead><tbody id="pendingRows"></tbody></table></div></div>
+      <div class="card" style="margin-top:12px"><h2>Roster and login codes</h2><div class="tablewrap"><table><thead><tr><th>Name</th><th>Gmail</th><th>College ID</th><th>Team</th><th>User ID</th><th>Code</th><th>Email status</th><th>Actions</th></tr></thead><tbody id="rosterRows"></tbody></table></div></div>
+    </section>
+
+    <section class="tabpane" id="tab-events">
+      <div class="grid g2">
+        <div class="card" style="grid-column:1/-1">
+          <h2>News shock cards</h2>
+          <p class="hint">Publishes a headline and instantly moves matching stock prices by the given percentage. Tap a preset to fill the form, then press Publish.</p>
+          <div class="presets" id="presets"></div>
+          <label for="newsHead">Headline</label>
+          <input id="newsHead" maxlength="160" placeholder="e.g. RBI cuts repo rate by 25 bps">
+          <div class="row">
+            <div class="grow"><label for="newsTarget">Affects (ALL, a sector, IN, US, or a symbol)</label><input id="newsTarget" list="targetList" value="ALL"><datalist id="targetList"></datalist></div>
+            <div class="grow"><label for="newsPct">Price move % (-25 to +25)</label><input id="newsPct" type="number" step="0.5" value="3"></div>
+          </div>
+          <label for="newsBondRate">Mock bond rate change in percentage points (optional, e.g. 0.25)</label><input id="newsBondRate" type="number" step="0.01" min="-10" max="10" placeholder="0">
+          <label><input id="stageBreaking" type="checkbox" style="width:auto"> Show a five-second breaking news takeover on the projector</label>
+          <div style="margin-top:10px"><button class="primary" id="btnNews">Publish news &amp; move prices</button></div>
+          <div class="tablewrap" style="margin-top:12px"><table style="min-width:520px"><thead><tr><th>Time</th><th>Headline</th><th>Affects</th><th>Move</th></tr></thead><tbody id="newsBody"></tbody></table></div>
+        </div>
+
+        <div class="card" style="grid-column:1/-1">
+          <h2>Mock bonds</h2><p class="hint">Prices use a simplified yield model. Coupons are paid every six months on calendar dates; principal is repaid at maturity. T-bills have no coupon. All bonds are fictional and delivery only.</p>
+          <div class="row"><div class="grow"><label for="bondRate">Mock interest rate %</label><input id="bondRate" type="number" min="0" max="30" step="0.01"></div><button class="primary" id="btnBondRate" style="align-self:end">Update rate</button></div>
+          <div class="row"><div class="grow"><label for="bondSym">Unique symbol</label><input id="bondSym" maxlength="20" placeholder="MOCK-NEW"></div><div class="grow"><label for="bondName">Name</label><input id="bondName" maxlength="80" placeholder="Mock bond"></div><div class="grow"><label for="bondType">Type</label><select id="bondType"><option value="G-SEC">G-Sec</option><option value="T-BILL">T-Bill</option><option value="CORPORATE">Corporate</option><option value="SGB">SGB</option></select></div></div>
+          <div class="row"><div class="grow"><label for="bondFace">Face value ₹</label><input id="bondFace" type="number" min="1" max="1000000" value="1000"></div><div class="grow"><label for="bondCoupon">Annual coupon %</label><input id="bondCoupon" type="number" min="0" max="30" step="0.01" value="7"></div><div class="grow"><label for="bondYield">Initial yield %</label><input id="bondYield" type="number" min="0" max="30" step="0.01" value="6.5"></div><div class="grow"><label for="bondMaturity">Maturity</label><input id="bondMaturity" type="date"></div></div>
+          <div style="margin-top:10px"><button class="primary" id="btnBondCreate">Create mock bond</button></div><div id="bondList" class="chips"></div>
+        </div>
+        <div class="card">
+          <h2>Rounds &amp; sector challenge</h2>
+          <p class="hint">Round 1 = delivery (CNC) equity. Round 2 = intraday (MIS) equity. Round 3 = Index F&amp;O. Each round gets its own leaderboard based on P&amp;L since the round started. Exits bypass round restrictions but pause during a stock circuit.</p>
+          <div id="modeNow" class="okbox" style="margin-top:0"></div>
+          <label for="roundSel">Round</label>
+          <select id="roundSel">
+            <option value="all">Open arena (all instruments)</option>
+            <option value="R1">Round 1 · Delivery (CNC) equity</option>
+            <option value="R2">Round 2 · Intraday (MIS) equity</option>
+            <option value="R3">Round 3 · Index F&amp;O</option>
+          </select>
+          <label for="sectorSel">Sector challenge (optional)</label>
+          <select id="sectorSel"><option value="">None (no sector restriction)</option></select>
+          <label for="roundMin">Countdown timer in minutes (0 = no timer)</label>
+          <input id="roundMin" type="number" min="0" max="600" value="0">
+          <div class="row" style="margin-top:10px">
+            <button class="primary" id="btnRound">Start / apply</button>
+            <button id="btnRoundAll">Back to open arena</button>
+          </div>
+          <p class="hint" style="margin-top:8px">When the timer ends the market closes automatically and all MIS positions are squared off. Press “Open Market” in the Control tab to start the round clock’s trading.</p>
+        </div>
+
+        <div class="card">
+          <h2>Cash &amp; bonus codes</h2>
+          <p class="hint">“First to type the code wins” style bonuses. Set max redemptions to limit how many people can claim it (0 = unlimited, one per person).</p>
+          <div class="row">
+            <input id="bcCode" class="grow" placeholder="CODE" maxlength="20">
+            <input id="bcAmt" class="grow" type="number" placeholder="Amount (₹)">
+            <input id="bcMax" class="grow" type="number" placeholder="Max uses" value="1">
+          </div>
+          <div style="margin-top:10px"><button class="primary" id="btnBc">Create bonus code</button></div>
+          <div class="chips" id="bcChips"></div>
+          <label style="margin-top:16px">Give or deduct cash (use a negative amount to deduct)</label>
+          <div class="row">
+            <input id="cashId" class="grow" placeholder="User ID (e.g. TV-0001) or ALL">
+            <input id="cashAmt" class="grow" type="number" placeholder="Amount (₹)">
+          </div>
+          <div class="sw" style="border:0"><span>Count as profit<small>Off = adjusts starting capital (no effect on rank). On = counts toward P&amp;L.</small></span><button id="btnCashProfit" class="sm">OFF</button></div>
+          <button class="primary" id="btnCash">Apply cash</button>
+        </div>
+
+        <div class="card">
+          <h2>IPO round</h2>
+          <p class="hint">Participants bid for lots at the issue price (cash is blocked). When you list it, everyone is allotted their lots and the stock starts trading at the listing price.</p>
+          <div id="ipoStatus"></div>
+          <div class="row">
+            <input id="ipoName" class="grow" placeholder="Company name" maxlength="40">
+            <input id="ipoSym" class="grow" placeholder="Symbol (e.g. TFOODS)" maxlength="12">
+          </div>
+          <div class="row" style="margin-top:8px">
+            <input id="ipoPrice" class="grow" type="number" placeholder="Issue price (₹)">
+            <input id="ipoLot" class="grow" type="number" placeholder="Shares per lot" value="10">
+            <input id="ipoMax" class="grow" type="number" placeholder="Max lots/person" value="20">
+          </div>
+          <div style="margin-top:10px"><button class="primary" id="btnIpo">Open IPO bidding</button></div>
+        </div>
+
+        <div class="card">
+          <h2>Prediction poll</h2>
+          <p class="hint">Quick question, e.g. “Will Nifty close higher or lower?”. Correct voters get the bonus cash (counts as profit).</p>
+          <div id="pollStatus"></div>
+          <label for="pollQ">Question</label>
+          <input id="pollQ" maxlength="200" placeholder="Will Nifty end this round above its starting level?">
+          <div class="row">
+            <div class="grow"><label for="pollOpts">Options (comma separated)</label><input id="pollOpts" value="UP, DOWN"></div>
+            <div class="grow"><label for="pollBonus">Bonus (₹)</label><input id="pollBonus" type="number" value="25000"></div>
+          </div>
+          <div style="margin-top:10px"><button class="primary" id="btnPoll">Open poll</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== DATA ===================== -->
+    <section class="tabpane" id="tab-data">
+      <div class="grid g2">
+        <div class="card">
+          <h2>Exports (CSV)</h2>
+          <p class="hint">Opens in Excel or Google Sheets.</p>
+          <div class="row">
+            <a class="btn" id="lnkLb" href="#">Final leaderboard</a>
+            <a class="btn" id="lnkTr" href="#">All trades</a>
+            <a class="btn" id="lnkCr" href="#">Credentials</a>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Backup &amp; restore</h2>
+          <p class="hint">The server keeps everything in memory. If Render restarts or sleeps, data can be lost. <b>Download a backup before the event and after every round.</b> Restoring brings back participants, balances, positions and prices (everyone must log in again).</p>
+          <div class="row">
+            <a class="btn" id="lnkBk" href="#">Download backup (JSON)</a>
+            <button id="btnRestore">Restore from backup file</button>
+            <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h2>Activity &amp; anti-cheat log</h2>
+        <p class="hint">Logins, failed logins, admin actions and flags (such as 25+ orders in a minute). Participants sharing one IP address are listed under Participants &amp; Access.</p>
+        <div class="log" id="auditLog"></div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="/browser-relay.js"></script>
+<script>
+(function () {
+  'use strict';
+  var KEY = sessionStorage.getItem('tvesh_admin_key') || '';
+  var S = null;
+  var cashProfit = false;
+  var $ = function (id) { return document.getElementById(id); };
+  var toastTimer = null;
+  var relayBusy = false, relayMessage = '', relayEpoch = 0;
+
+  function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function inr(n) { var v = Number(n) || 0; return (v < 0 ? '-' : '') + '\u20B9' + Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 0 }); }
+  function hhmm(t) { if (!t) return '-'; var d = new Date(t); return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }); }
+  function toast(msg, kind) {
+    var el = $('toast'); el.textContent = msg; el.className = kind || ''; el.style.display = 'block';
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.style.display = 'none'; }, 3500);
+  }
+  function api(path, opt) {
+    opt = opt || {};
+    return fetch(path, {
+      method: opt.method || 'GET',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': KEY },
+      body: opt.body ? JSON.stringify(opt.body) : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) {
+          if (r.status === 401 && path.indexOf('/api/admin/login') < 0) { signOut(); }
+          throw new Error(j.error || ('Request failed (' + r.status + ')'));
+        }
+        return j;
+      });
+    });
+  }
+  function act(body, okMsg) {
+    return api('/api/admin/action', { method: 'POST', body: body }).then(function (j) {
+      if (okMsg) toast(okMsg, 'ok');
+      refresh();
+      return j;
+    }).catch(function (e) { toast(e.message, 'err'); throw e; });
+  }
+  function quiet(p) { return p.catch(function () {}); }
+
+  /* ---------------- login ---------------- */
+  function showApp() { $('loginView').classList.add('hidden'); $('app').classList.remove('hidden'); setLinks(); refresh(); }
+  function signOut() { KEY = ''; S = null; rosterState = null; $('rosterRows').replaceChildren(); $('pendingRows').replaceChildren(); relayEpoch++; relayMessage = ''; sessionStorage.removeItem('tvesh_admin_key'); $('app').classList.add('hidden'); $('loginView').classList.remove('hidden'); }
+  function doLogin() {
+    var pw = $('pw').value;
+    $('loginErr').textContent = '';
+    fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) {
+        if (!x.ok) { $('loginErr').textContent = x.j.error || 'Login failed.'; return; }
+        KEY = pw; sessionStorage.setItem('tvesh_admin_key', KEY); $('pw').value = ''; showApp();
+      }).catch(function () { $('loginErr').textContent = 'Cannot reach the server.'; });
+  }
+  $('loginBtn').onclick = doLogin;
+  $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+  $('logoutBtn').onclick = signOut;
+
+  function setLinks() {
+    var k = encodeURIComponent(KEY);
+    $('lnkCreds').href = '/api/admin/export?type=credentials&key=' + k;
+    $('lnkCr').href = '/api/admin/export?type=credentials&key=' + k;
+    $('lnkLb').href = '/api/admin/export?type=leaderboard&key=' + k;
+    $('lnkTr').href = '/api/admin/export?type=trades&key=' + k;
+    $('lnkBk').href = '/api/admin/backup?key=' + k;
+  }
+
+  /* ---------------- tabs ---------------- */
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-tab]'); if (!b) return;
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (x) { x.classList.toggle('active', x === b); });
+    Array.prototype.forEach.call(document.querySelectorAll('.tabpane'), function (p) { p.classList.toggle('active', p.id === 'tab-' + b.dataset.tab); });
+    if (b.dataset.tab === 'roster') loadRoster().catch(function (e) { rosterStatus(e.message); });
+  });
+
+  var rosterState = null, rosterBusy = false;
+  function rosterStatus(msg) { $('rosterStatus').textContent = msg; }
+  async function loadRoster() {
+    var key = KEY, data = await api('/api/admin/roster');
+    if (!KEY || key !== KEY) return;
+    rosterState = data;
+    $('signupEnabled').checked = data.signupOpen;
+    $('signupMode').value = data.signupMode;
+    $('mailHealth').textContent = data.mail.configured ? 'Email sender configured.' : 'Email sender not configured.';
+    const col = value => '<td>' + esc(value) + '</td>';
+    const btn = (r, action, label) => '<button class="sm" type="button" data-id="' + esc(r.id) + '" data-roster-action="' + action + '">' + label + '</button>';
+    $('pendingRows').innerHTML = data.pending.map(r => '<tr>' + col(r.name) + col(r.email) + col(r.collegeId) +
+      '<td>' + btn(r, 'approve', 'Approve') + ' ' + btn(r, 'reject', 'Reject') + '</td></tr>').join('') || '<tr><td colspan="4">No pending requests.</td></tr>';
+    $('rosterRows').innerHTML = data.roster.map(r => '<tr>' + col(r.name) + col(r.email) + col(r.collegeId) + col(r.team) + col(r.userId) + col(r.code) +
+      col(r.lastError || r.status) + '<td>' + (r.code ? btn(r, 'copy', 'Copy code') + ' ' : '') +
+      btn(r, 'resend', r.code ? 'Resend code' : 'Create and send code') + (r.code ? ' ' + btn(r, 'resetCode', 'Reset code') : '') + '</td></tr>').join('') || '<tr><td colspan="8">No roster entries.</td></tr>';
+  }
+  async function rosterOperation(fn) {
+    if (rosterBusy) return;
+    rosterBusy = true;
+    try { rosterStatus(await fn()); }
+    catch (e) { rosterStatus(e.message); }
+    finally { rosterBusy = false; }
+  }
+  function rosterAction(body) {
+    return rosterOperation(async function () {
+      const result = await api('/api/admin/roster/action', { method:'POST', body });
+      await loadRoster();
+      return result.emailed === false ? 'Saved. Email did not send: ' + result.error : result.emailed ? 'Saved and email sent.' : body.action === 'testMail' ? 'Test email sent.' : 'Saved.';
+    });
+  }
+  $('signupEnabled').onchange = async e => {
+    const checkbox = e.target;
+    await rosterAction({action:'setSignup', open:checkbox.checked});
+    if (rosterState) checkbox.checked = rosterState.signupOpen;
+  };
+  $('refreshRoster').onclick = () => rosterOperation(async () => { await loadRoster(); return 'Roster refreshed.'; });
+  $('saveSignup').onclick = () => rosterAction({action:'setMode', mode:$('signupMode').value});
+  $('testMail').onclick = () => rosterAction({action:'testMail', to:$('testMailTo').value});
+  $('importRoster').onclick = () => rosterOperation(async () => {
+    const file = $('rosterFile').files[0];
+    if (!file || file.size > 1000000) throw new Error('Choose a CSV file under 1 MB.');
+    const j = await api('/api/admin/roster/import', {method:'POST', body:{csv:await file.text()}});
+    await loadRoster();
+    return j.added + ' added, ' + j.updated + ' existing, ' + j.skippedCount + ' skipped. ' + j.skipped.join(' ');
+  });
+  $('tab-roster').addEventListener('click', async e => {
+    const button = e.target.closest('[data-roster-action]');
+    if (!button) return;
+    const action = button.dataset.rosterAction, id = button.dataset.id;
+    if (action === 'copy') {
+      const row = rosterState?.roster.find(r => r.id === id);
+      if (!row?.code) return;
+      try { await navigator.clipboard.writeText(row.code); rosterStatus('Code copied.'); }
+      catch { rosterStatus('Could not use the clipboard. Select the code in the table to copy it.'); }
+      return;
+    }
+    if (action === 'resetCode' && !confirm('Replace this code and sign the participant out?')) return;
+    await rosterAction({action, id});
+  });
+  $('exportCodes').onclick = () => rosterOperation(async () => {
+    const response = await fetch('/api/admin/export?type=codes', {headers:{'x-admin-key':KEY}});
+    if (!response.ok) throw new Error('Could not download login codes.');
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement('a'); link.href = url; link.download = 'tveshdalal-codes.csv'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    return 'Codes downloaded. Share them privately.';
+  });
+  $('broadcastTeam').oninput = () => {
+    const targeted = !!$('broadcastTeam').value.trim();
+    $('broadcastBanner').disabled = targeted;
+    if (targeted) $('broadcastBanner').checked = false;
+  };
+  $('broadcastForm').onsubmit = e => {
+    e.preventDefault();
+    return rosterOperation(async () => {
+      const j = await api('/api/admin/broadcast', {method:'POST', body:{
+        message:$('broadcastText').value, team:$('broadcastTeam').value, banner:$('broadcastBanner').checked
+      }});
+      $('broadcastText').value = '';
+      return 'Notification sent to ' + j.sent + ' participants.';
+    });
+  };
+
+  /* ---------------- refresh / render ---------------- */
+  function refresh() {
+    if (!KEY) return;
+    api('/api/admin/state').then(function (st) {
+      var wasEnabled = S && S.liveSync && S.liveSync.enabled;
+      S = st; render();
+      if (!wasEnabled && st.liveSync && st.liveSync.enabled) pollRelay();
+    }).catch(function () {});
+  }
+  setInterval(refresh, 3000);
+  async function pollRelay() {
+    if (relayBusy || !KEY || !S || !S.liveSync || !S.liveSync.enabled || S.liveSync.status === 'closed') return;
+    relayBusy = true;
+    var epoch = relayEpoch;
+    try {
+      var request = await api('/api/admin/live-quotes');
+      if (!request.enabled || request.status === 'closed' || epoch !== relayEpoch || !KEY) return;
+      var quotes = await window.TveshBrowserRelay.fetchQuotes(request.symbols);
+      if (epoch !== relayEpoch || !KEY) return;
+      if (!quotes.length) throw new Error('No usable browser quotes');
+      var result = await api('/api/admin/live-quotes', { method: 'POST', body: { quotes: quotes, requestedSymbols: request.symbols, generation: request.generation } });
+      relayMessage = result.accepted ? '' : 'No newer browser quotes accepted';
+    } catch (error) {
+      if (epoch === relayEpoch) relayMessage = 'Browser relay unavailable';
+    } finally {
+      relayBusy = false;
+      if (epoch === relayEpoch && KEY) refresh();
+    }
+  }
+  setInterval(pollRelay, 15000);
+
+  function setIfIdle(el, v) { if (document.activeElement !== el) el.value = v; }
+
+  function modeText(c) {
+    var r = { all: 'Open arena (all instruments)', R1: 'Round 1 · Delivery equity', R2: 'Round 2 · Intraday equity', R3: 'Round 3 · Index F&O' }[c.round] || c.round;
+    if (c.sector) r += ' + ' + c.sector + ' sector only';
+    return r;
+  }
+  function render() {
+    var c = S.config;
+    var pill = $('mktPill'); pill.textContent = c.open ? 'MARKET OPEN' : 'MARKET PAUSED'; pill.className = 'pill ' + (c.open ? 'on' : 'off');
+    $('modeLine').textContent = 'Mode: ' + modeText(c);
+    var live = S.liveSync || {};
+    $('btnLiveSync').textContent = live.enabled ? 'ON' : 'OFF';
+    $('btnLiveSync').setAttribute('aria-pressed', String(!!live.enabled));
+    $('btnLiveSync').classList.toggle('good', !!live.enabled);
+    var sourceNames = {nse:'NSE India',yahoo:'Yahoo Finance',google:'Google Finance','browser-tradingview':'Browser Live Relay (TradingView)','browser-yahoo':'Browser Live Relay (Yahoo)'};
+    var sources = (live.sources || []).map(function (source) { return sourceNames[source]; }).filter(Boolean).join(' / ');
+    var status = ({off:'Manual prices',closed:'Outside exchange hours',waiting:'Waiting for current quotes',unavailable:'No quote source connected; keeping the last prices'})[live.status];
+    $('liveSyncStatus').textContent = status || (sources ? 'Connected: ' + sources + (live.status === 'partial' ? ' (some quotes unavailable)' : '') : 'Waiting for current quotes');
+    $('liveRelayStatus').textContent = !live.enabled || live.status === 'closed' ? '' :
+      (live.lastSyncAt ? 'Last sync: ' + hhmm(live.lastSyncAt) + ' · Quotes may be delayed' : 'Browser relay waiting for quotes') + (relayMessage ? ' · ' + relayMessage : '');
+    $('stageFreeze').textContent = S.stageFrozenAt ? 'Reveal live leaderboard' : 'Freeze leaderboard';
+    $('stageFreeze').setAttribute('aria-pressed', String(!!S.stageFrozenAt));
+    if (!$('stageSymbols').dataset.dirty) setIfIdle($('stageSymbols'), (c.stageSymbols || []).join(', '));
+    $('pmFrozen').classList.toggle('active', (c.priceMode || 'frozen') === 'frozen'); $('pmSim').classList.toggle('active', c.priceMode === 'sim');
+    setIfIdle($('allocationLimit'), String(c.allocationLimit || 0.4));
+    $('stUsers').textContent = S.stats.users; $('stOnline').textContent = S.stats.online; $('stTrades').textContent = S.stats.trades; $('stOrders').textContent = S.stats.orders;
+    setIfIdle($('bondRate'), c.bondRate);
+    $('bondList').innerHTML = (S.bonds || []).map(function (b) { return '<span class="chip">' + esc(b.sym) + ' · ' + esc(b.type) + ' · ' + inr(b.price) + ' · ' + b.yield + '% yield · ' + esc(b.maturity) + (b.matured ? ' · matured' : '') + '</span>'; }).join('');
+    setIfIdle($('volMult'), c.volMult); setIfIdle($('sqTime'), c.squareOffTime); setIfIdle($('annText'), c.announcement || '');
+    $('btnAutoSq').textContent = c.autoSquareOff ? 'ON' : 'OFF'; $('btnAutoSq').className = 'sm ' + (c.autoSquareOff ? 'good' : '');
+    $('btnSingle').textContent = c.singleDevice ? 'ON' : 'OFF'; $('btnSingle').className = 'sm ' + (c.singleDevice ? 'good' : '');
+    $('modeId').classList.toggle('active', c.accessMode === 'id'); $('modeInvite').classList.toggle('active', c.accessMode === 'invite');
+    $('accessHint').textContent = c.accessMode === 'id' ? 'Only participants created by organizers can log in (no public sign-up)' : 'Anyone with a valid invite code and a name can join';
+    renderInvites(); renderPeople(); renderIpWarn(); renderEvents(); renderAudit();
+  }
+  function renderInvites() {
+    $('inviteChips').innerHTML = S.invites.map(function (c) { return '<span class="chip">' + esc(c) + ' <b data-rminv="' + esc(c) + '">&times;</b></span>'; }).join('') || '<span style="color:var(--muted);font-size:12px">No invite codes.</span>';
+  }
+  function renderIpWarn() {
+    $('ipWarn').innerHTML = S.sharedIps.length ? '<div class="warnbox"><b>Shared IP alert:</b> ' + S.sharedIps.map(function (x) { return esc(x.users.join(', ')) + ' (' + esc(x.ip) + ')'; }).join(' &nbsp;|&nbsp; ') + '<br>Several IDs last logged in from the same network. This is normal on shared college Wi-Fi, but check for one person playing multiple IDs.</div>' : '';
+  }
+  function renderPeople() {
+    var q = $('search').value.trim().toLowerCase();
+    var list = S.users.filter(function (u) { return !q || (u.id + ' ' + u.name + ' ' + u.team).toLowerCase().indexOf(q) >= 0; });
+    $('peopleCount').textContent = S.users.length;
+    if (!list.length) { $('peopleBody').innerHTML = '<tr><td colspan="8" style="color:var(--muted)">' + (S.users.length ? 'No match.' : 'No participants yet. Create some above.') + '</td></tr>'; return; }
+    $('peopleBody').innerHTML = list.map(function (u) {
+      var st = [];
+      if (u.online) st.push('<span class="pill on">ONLINE</span>');
+      if (u.banned) st.push('<span class="pill off">BANNED</span>');
+      if (u.disabled) st.push('<span class="pill amber">DISABLED</span>');
+      if (!st.length) st.push('<span class="pill info">OFFLINE</span>');
+      return '<tr><td><b>' + esc(u.id) + '</b></td><td>' + esc(u.name) + '</td><td>' + esc(u.team || '-') + '</td><td><code>' + esc(u.pin) + '</code></td><td>' + inr(u.cash) + '</td><td class="' + (u.pnl >= 0 ? 'pos' : 'neg') + '">' + inr(u.pnl) + '</td><td>' + st.join(' ') + '</td><td>' +
+        (u.rosterAccount ? '' : '<button class="sm" data-a="pin" data-id="' + esc(u.id) + '">Reset PIN</button> ') +
+        '<button class="sm" data-a="team" data-id="' + esc(u.id) + '">Team</button> ' +
+        '<button class="sm" data-a="cash" data-id="' + esc(u.id) + '">Cash</button> ' +
+        '<button class="sm" data-a="dis" data-on="' + (u.disabled ? 0 : 1) + '" data-id="' + esc(u.id) + '">' + (u.disabled ? 'Enable' : 'Disable') + '</button> ' +
+        '<button class="sm" data-a="ban" data-on="' + (u.banned ? 0 : 1) + '" data-id="' + esc(u.id) + '">' + (u.banned ? 'Unban' : 'Ban') + '</button> ' +
+        '<button class="sm bad" data-a="del" data-id="' + esc(u.id) + '">Delete</button></td></tr>';
+    }).join('');
+  }
+  var lastSectorKey = '';
+  function renderEvents() {
+    var c = S.config;
+    var key = S.sectors.join('|');
+    if (key !== lastSectorKey) {
+      lastSectorKey = key;
+      var cur = $('sectorSel').value;
+      $('sectorSel').innerHTML = '<option value="">None (no sector restriction)</option>' + S.sectors.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');
+      $('sectorSel').value = cur;
+      $('targetList').innerHTML = ['ALL', 'IN', 'US'].concat(S.sectors).map(function (s) { return '<option value="' + esc(s) + '">'; }).join('');
+    }
+    var mn = '<b>Current mode:</b> ' + esc(modeText(c));
+    if (c.roundEndsAt) mn += '<br>Timer ends at ' + hhmm(c.roundEndsAt) + ' (' + Math.max(0, Math.round((c.roundEndsAt - S.now) / 60000)) + ' min left)';
+    else if (c.roundEnded) mn += '<br>The last round timer has ended.';
+    $('modeNow').innerHTML = mn;
+    $('newsBody').innerHTML = S.news.map(function (n) {
+      return '<tr><td>' + hhmm(n.t) + '</td><td style="white-space:normal">' + esc(n.headline) + '</td><td>' + esc(n.system ? 'System' : n.target) + '</td><td class="' + (n.pct >= 0 ? 'pos' : 'neg') + '">' + (n.system ? '-' : (n.pct >= 0 ? '+' : '') + n.pct + '%') + '</td></tr>';
+    }).join('') || '<tr><td colspan="4" style="color:var(--muted)">No news yet.</td></tr>';
+    $('bcChips').innerHTML = S.bonusCodes.map(function (b) { return '<span class="chip">' + esc(b.code) + ' · ' + inr(b.amount) + ' · used ' + b.used + (b.maxUses ? '/' + b.maxUses : '') + ' <b data-rmbc="' + esc(b.code) + '">&times;</b></span>'; }).join('') || '<span style="color:var(--muted);font-size:12px">No bonus codes.</span>';
+
+    var i = S.ipo, h = '';
+    if (i) {
+      h = '<div class="okbox" style="margin-top:0"><b>' + esc(i.name) + ' (' + esc(i.sym) + ')</b> &middot; issue ' + inr(i.price) + ' &middot; lot ' + i.lotSize + ' shares &middot; max ' + i.maxLots + ' lots<br>Status: <span class="pill ' + (i.status === 'OPEN' ? 'on' : i.status === 'LISTED' ? 'info' : 'amber') + '">' + esc(i.status) + '</span> &middot; ' + i.bidders + ' bidders, ' + i.totalLots + ' lots' + (i.listPrice ? ' &middot; listed at ' + inr(i.listPrice) : '') + '<div class="row" style="margin-top:8px">';
+      if (i.status === 'OPEN') h += '<button class="sm warn" data-ipo="close">Close bidding</button>';
+      if (i.status !== 'LISTED') h += '<input id="ipoGain" type="number" step="1" placeholder="Listing gain % (e.g. 30 or -15)" style="width:210px"><button class="sm good" data-ipo="list">List now</button>';
+      h += '<button class="sm bad" data-ipo="cancel">' + (i.status === 'LISTED' ? 'Clear IPO' : 'Cancel &amp; refund') + '</button></div></div>';
+    }
+    var cur = document.getElementById('ipoGain'), curVal = cur ? cur.value : '';
+    var focused = cur && document.activeElement === cur;
+    if (!focused) { $('ipoStatus').innerHTML = h; var g = document.getElementById('ipoGain'); if (g) g.value = curVal; }
+
+    var p = S.prediction, ph = '';
+    if (p) {
+      ph = '<div class="okbox" style="margin-top:0"><b>' + esc(p.question) + '</b><br>Bonus ' + inr(p.bonus) + ' &middot; ' + p.votes + ' votes &middot; Status: <span class="pill ' + (p.status === 'OPEN' ? 'on' : p.status === 'RESOLVED' ? 'info' : 'amber') + '">' + esc(p.status) + '</span><br>' +
+        p.options.map(function (o) { return esc(o) + ': <b>' + (p.counts[o] || 0) + '</b>'; }).join(' &nbsp;|&nbsp; ') +
+        (p.answer ? '<br>Answer: <b>' + esc(p.answer) + '</b> &middot; ' + p.winners + ' winners paid' : '') + '<div class="row" style="margin-top:8px">';
+      if (p.status === 'OPEN') ph += '<button class="sm warn" data-poll="close">Close voting</button>';
+      if (p.status !== 'RESOLVED') p.options.forEach(function (o) { ph += '<button class="sm good" data-poll="resolve" data-ans="' + esc(o) + '">Correct: ' + esc(o) + '</button>'; });
+      ph += '<button class="sm bad" data-poll="clear">Remove poll</button></div></div>';
+    }
+    $('pollStatus').innerHTML = ph;
+  }
+  function renderAudit() {
+    $('auditLog').innerHTML = S.audit.map(function (a) { return '<div><span class="t">' + hhmm(a.t) + '</span><span class="ty ' + esc(a.type) + '">' + esc(a.type) + '</span><span>' + esc(a.msg) + '</span></div>'; }).join('') || '<div style="color:var(--muted)">No activity yet.</div>';
+  }
+  $('search').addEventListener('input', function () { if (S) renderPeople(); });
+
+  /* ---------------- control actions ---------------- */
+  $('btnOpen').onclick = function () { act({ action: 'market', open: true }, 'Market opened.'); };
+  $('btnPause').onclick = function () { act({ action: 'market', open: false }, 'Market paused.'); };
+  $('btnVol').onclick = function () { act({ action: 'setConfig', volMult: Number($('volMult').value) || 1 }, 'Volatility updated.'); };
+  $('saveAllocation').onclick = function () { quiet(act({ action: 'setConfig', allocationLimit: Number($('allocationLimit').value) }, 'Allocation limit saved.')); };
+  $('btnAutoSq').onclick = function () { act({ action: 'setConfig', autoSquareOff: !S.config.autoSquareOff }); };
+  $('btnSqTime').onclick = function () { act({ action: 'setConfig', squareOffTime: $('sqTime').value }, 'Square-off time saved.'); };
+  $('btnSqNow').onclick = function () { if (confirm('Square off ALL intraday (MIS) positions for every participant right now?')) act({ action: 'squareOff' }).then(function (j) { toast('Closed ' + j.closed + ' position(s).', 'ok'); }); };
+  $('stageFreeze').onclick = function () {
+    if (!S) return;
+    const frozen = !S.stageFrozenAt;
+    quiet(act({ action: 'setStageFreeze', frozen }, frozen ? 'Public standings frozen.' : 'Live standings revealed.'));
+  };
+  $('stageSymbols').oninput = () => { $('stageSymbols').dataset.dirty = '1'; };
+  $('saveStageSymbols').onclick = () => {
+    const value = $('stageSymbols').value;
+    quiet(act({ action: 'setStageStocks', symbols: value }, 'Projector stock list saved.').then(() => {
+      if ($('stageSymbols').value === value) delete $('stageSymbols').dataset.dirty;
+    }));
+  };
+  $('btnAnn').onclick = function () { act({ action: 'announce', text: $('annText').value }, 'Announcement published.'); };
+  $('btnAnnClear').onclick = function () { $('annText').value = ''; act({ action: 'announce', text: '' }, 'Announcement cleared.'); };
+  $('btnReset').onclick = function () { if (confirm('Reset ALL trading? Positions, orders, trades, news, IPO and polls will be cleared and everyone gets ₹10,00,000 again. Participant IDs and PINs are kept.')) act({ action: 'resetTrading' }, 'Trading reset.'); };
+  $('btnWipe').onclick = function () {
+    var t = prompt('This DELETES every participant and all data. Type WIPE to confirm.');
+    if (t === 'WIPE') act({ action: 'wipeAll' }, 'Everything wiped.');
+  };
+
+  $('btnBondRate').onclick = function () { quiet(act({ action: 'setBondRate', rate: Number($('bondRate').value) }, 'Mock bond rate updated.')); };
+  $('btnBondCreate').onclick = function () { quiet(act({ action: 'createBond', sym: $('bondSym').value, name: $('bondName').value, type: $('bondType').value, face: Number($('bondFace').value), coupon: Number($('bondCoupon').value), yield: Number($('bondYield').value), maturity: $('bondMaturity').value }, 'Mock bond created.')); };
+  $('bondType').onchange = function () { if (this.value === 'T-BILL') $('bondCoupon').value = 0; };
+  $('btnLiveSync').onclick = function () {
+    if (S) act({ action: 'setLiveNseSync', on: !S.liveSync?.enabled }, 'Live market sync updated.');
+  };
+  $('pmFrozen').onclick = function () { act({ action: 'setPriceMode', mode: 'frozen' }, 'Price movement frozen at current values.'); };
+  $('pmSim').onclick = function () { act({ action: 'setPriceMode', mode: 'sim' }, 'Simulated price movement ON.'); };
+
+  /* ---------------- access ---------------- */
+  $('modeId').onclick = function () { act({ action: 'setAccessMode', mode: 'id' }, 'Access mode: ID Only.'); };
+  $('modeInvite').onclick = function () { act({ action: 'setAccessMode', mode: 'invite' }, 'Access mode: Invite Code.'); };
+  $('btnSingle').onclick = function () { act({ action: 'setSingleDevice', on: !S.config.singleDevice }); };
+  $('btnAddInvite').onclick = function () { act({ action: 'addInvite', code: $('inviteIn').value }, 'Invite code added.').then(function () { $('inviteIn').value = ''; }).catch(function () {}); };
+  $('inviteChips').addEventListener('click', function (e) { var b = e.target.closest('[data-rminv]'); if (b) quiet(act({ action: 'removeInvite', code: b.dataset.rminv })); });
+
+  function showCreated(list) {
+    if (!list || !list.length) return;
+    var rows = list.map(function (u) { return '<tr><td><b>' + esc(u.id) + '</b></td><td><code>' + esc(u.pin) + '</code></td><td>' + esc(u.name) + '</td><td>' + esc(u.team || '-') + '</td></tr>'; }).join('');
+    $('createdBox').innerHTML = '<div class="okbox"><b>' + list.length + ' participant(s) created.</b> Share these credentials now:' +
+      '<div class="tablewrap" style="margin-top:8px"><table style="min-width:360px"><thead><tr><th>User ID</th><th>PIN</th><th>Name</th><th>Team</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div style="margin-top:8px"><button class="sm" id="btnDlCreated">Download these as CSV</button></div></div>';
+    $('btnDlCreated').onclick = function () {
+      var csv = 'User ID,PIN,Name,Team\n' + list.map(function (u) { return [u.id, u.pin, '"' + u.name.replace(/"/g, '""') + '"', '"' + (u.team || '').replace(/"/g, '""') + '"'].join(','); }).join('\n');
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'new-participants.csv'; document.body.appendChild(a); a.click(); a.remove();
+    };
+  }
+  $('btnCreate').onclick = function () {
+    act({ action: 'createUser', name: $('newName').value, team: $('newTeam').value }, 'Participant created.').then(function (j) { showCreated(j.created); $('newName').value = ''; }).catch(function () {});
+  };
+  $('btnBulk').onclick = function () {
+    act({ action: 'bulkCreate', text: $('bulkText').value, team: $('bulkTeam').value }).then(function (j) { toast(j.created.length + ' participants created.', 'ok'); showCreated(j.created); $('bulkText').value = ''; }).catch(function () {});
+  };
+  $('peopleBody').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-a]'); if (!b) return;
+    var id = b.dataset.id, a = b.dataset.a;
+    if (a === 'pin') { if (confirm('Generate a new PIN for ' + id + '? Their current session will be logged out.')) act({ action: 'resetPin', id: id }).then(function (j) { alert('New PIN for ' + j.id + ': ' + j.pin); }).catch(function () {}); }
+    else if (a === 'team') { var t = prompt('Team / college for ' + id + ':'); if (t !== null) quiet(act({ action: 'setTeam', id: id, team: t }, 'Team updated.')); }
+    else if (a === 'cash') { var v = prompt('Amount to give ' + id + ' in ₹ (negative to deduct):'); if (v) quiet(act({ action: 'giveCash', id: id, amount: Number(v) }, 'Cash updated.')); }
+    else if (a === 'dis') quiet(act({ action: 'setDisabled', id: id, on: b.dataset.on === '1' }));
+    else if (a === 'ban') quiet(act({ action: 'ban', id: id, on: b.dataset.on === '1' }));
+    else if (a === 'del') { if (confirm('Permanently delete ' + id + '?')) quiet(act({ action: 'deleteUser', id: id }, 'Deleted.')); }
+  });
+
+  /* ---------------- events ---------------- */
+  var PRESETS = [
+    ['RBI cuts repo rate by 25 bps', 'Banking', 5, 'Banking'],
+    ['RBI hikes rates unexpectedly', 'Banking', -4, 'Banking'],
+    ['Union Budget announces major infrastructure push', 'Construction', 6, 'Construction'],
+    ['IT majors bag multi-billion dollar deals', 'Information Technology', 5, 'Information Technology'],
+    ['Global commodity rally lifts metal stocks', 'Metals & Mining', 5, 'Metals & Mining'],
+    ['USFDA approves blockbuster drug', 'Healthcare', 5, 'Healthcare'],
+    ['Crude oil spikes; auto makers warn on costs', 'Automobile and Auto Components', -4, 'Auto'],
+    ['Festive season sales break records', 'Consumer Services', 5, 'Consumer Services'],
+    ['FIIs turn heavy buyers; broad market rally', 'ALL', 3, 'All stocks'],
+    ['Global markets crash on recession fears', 'ALL', -5, 'All stocks']
+  ];
+  $('presets').innerHTML = PRESETS.map(function (p, i) { return '<button data-pre="' + i + '">' + esc(p[0]) + '<small>' + esc(p[3]) + ' · ' + (p[2] > 0 ? '+' : '') + p[2] + '%</small></button>'; }).join('');
+  $('presets').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-pre]'); if (!b) return;
+    var p = PRESETS[Number(b.dataset.pre)];
+    $('newsHead').value = p[0]; $('newsTarget').value = p[1]; $('newsPct').value = p[2];
+  });
+  $('btnNews').onclick = function () {
+    var pct = Number($('newsPct').value);
+    if (!$('newsHead').value.trim()) { toast('Enter a headline first.', 'err'); return; }
+    if (!isFinite(pct)) { toast('Enter a valid percentage.', 'err'); return; }
+    act({ action: 'news', headline: $('newsHead').value, target: $('newsTarget').value || 'ALL', pct: pct, bondRateChange: $('newsBondRate').value, breaking: $('stageBreaking').checked }).then(function (j) { toast('Published. ' + j.hit + ' instrument(s) moved.', 'ok'); $('newsHead').value = ''; $('stageBreaking').checked = false; }).catch(function () {});
+  };
+  $('btnRound').onclick = function () {
+    act({ action: 'setRound', round: $('roundSel').value, sector: $('sectorSel').value, minutes: Number($('roundMin').value) || 0 }, 'Round settings applied. Leaderboard baseline taken.');
+  };
+  $('btnRoundAll').onclick = function () { $('roundSel').value = 'all'; $('sectorSel').value = ''; $('roundMin').value = 0; act({ action: 'setRound', round: 'all', sector: '', minutes: 0 }, 'Back to open arena.'); };
+  $('btnBc').onclick = function () {
+    act({ action: 'addBonusCode', code: $('bcCode').value, amount: Number($('bcAmt').value), maxUses: Number($('bcMax').value) || 0 }, 'Bonus code created.').then(function () { $('bcCode').value = ''; $('bcAmt').value = ''; }).catch(function () {});
+  };
+  $('bcChips').addEventListener('click', function (e) { var b = e.target.closest('[data-rmbc]'); if (b) quiet(act({ action: 'removeBonusCode', code: b.dataset.rmbc })); });
+  $('btnCashProfit').onclick = function () { cashProfit = !cashProfit; $('btnCashProfit').textContent = cashProfit ? 'ON' : 'OFF'; $('btnCashProfit').className = 'sm ' + (cashProfit ? 'good' : ''); };
+  $('btnCash').onclick = function () {
+    var id = $('cashId').value.trim() || ''; var amt = Number($('cashAmt').value);
+    if (!id || !amt) { toast('Enter a User ID (or ALL) and an amount.', 'err'); return; }
+    if (id.toUpperCase() === 'ALL' && !confirm('Apply ' + inr(amt) + ' to ALL participants?')) return;
+    act({ action: 'giveCash', id: id, amount: amt, countsAsProfit: cashProfit }).then(function (j) { toast('Applied to ' + j.affected + ' participant(s).', 'ok'); }).catch(function () {});
+  };
+  $('btnIpo').onclick = function () {
+    act({ action: 'createIpo', name: $('ipoName').value, sym: $('ipoSym').value, price: Number($('ipoPrice').value), lotSize: Number($('ipoLot').value), maxLots: Number($('ipoMax').value) }, 'IPO bidding is open.').catch(function () {});
+  };
+  $('ipoStatus').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-ipo]'); if (!b) return;
+    var k = b.dataset.ipo;
+    if (k === 'close') quiet(act({ action: 'closeIpo' }, 'Bidding closed.'));
+    else if (k === 'cancel') { if (confirm('Cancel / clear this IPO? Open bids will be refunded.')) quiet(act({ action: 'cancelIpo' }, 'IPO cleared.')); }
+    else if (k === 'list') {
+      var g = document.getElementById('ipoGain').value;
+      if (g === '' || !isFinite(Number(g))) { toast('Enter the listing gain or loss in % first.', 'err'); return; }
+      if (confirm('List the IPO at ' + g + '% vs issue price? This allots shares to all bidders.')) act({ action: 'listIpo', gainPct: Number(g) }).then(function (j) { toast('Listed at ' + inr(j.listPrice) + '. ' + j.allottees + ' allottee(s).', 'ok'); }).catch(function () {});
+    }
+  });
+  $('btnPoll').onclick = function () {
+    var opts = $('pollOpts').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    act({ action: 'createPoll', question: $('pollQ').value, options: opts, bonus: Number($('pollBonus').value) }, 'Poll is live.').catch(function () {});
+  };
+  $('pollStatus').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-poll]'); if (!b) return;
+    var k = b.dataset.poll;
+    if (k === 'close') quiet(act({ action: 'closePoll' }, 'Voting closed.'));
+    else if (k === 'clear') quiet(act({ action: 'clearPoll' }, 'Poll removed.'));
+    else if (k === 'resolve') { if (confirm('Mark "' + b.dataset.ans + '" as the correct answer and pay the bonus to everyone who voted for it?')) act({ action: 'resolvePoll', answer: b.dataset.ans }).then(function (j) { toast(j.winners + ' winner(s) paid.', 'ok'); }).catch(function () {}); }
+  });
+
+  /* ---------------- restore ---------------- */
+  $('btnRestore').onclick = function () { $('restoreFile').click(); };
+  $('restoreFile').onchange = function () {
+    var f = this.files[0]; if (!f) return;
+    if (!confirm('Restore from "' + f.name + '"? This REPLACES all current data. Everyone will need to log in again.')) { this.value = ''; return; }
+    var rd = new FileReader();
+    rd.onload = function () {
+      var data;
+      try { data = JSON.parse(rd.result); } catch (e) { toast('That file is not valid JSON.', 'err'); return; }
+      api('/api/admin/restore', { method: 'POST', body: { data: data } }).then(function (j) { toast('Restored ' + j.users + ' participants.', 'ok'); refresh(); }).catch(function (e) { toast(e.message, 'err'); });
+    };
+    rd.readAsText(f); this.value = '';
+  };
+
+  if (KEY) {
+    fetch('/api/admin/state', { headers: { 'x-admin-key': KEY } }).then(function (r) { if (r.ok) showApp(); else signOut(); }).catch(function () { signOut(); });
+  }
+})();
+</script>
+</body>
+</html>
